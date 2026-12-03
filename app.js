@@ -1,5 +1,5 @@
 import * as AI from "./ai.js";
-import { norm, wordsOf, sentences, near } from "./text.js";
+import { norm, wordsOf, sentences, near, mergeOverlap } from "./text.js";
 import * as PDF from "./pdfqa.js";
 import * as STT from "./stt-offline.js";
 import * as Coach from "./coach.js";
@@ -175,12 +175,12 @@ const Speech = {
       // Some Android versions repeat earlier text inside later results; keep the longest version.
       const ded=[]; fins.forEach(f=>{ const p=ded[ded.length-1]; if(p!==undefined && f.trim().toLowerCase().startsWith(p.trim().toLowerCase())) ded[ded.length-1]=f; else ded.push(f); });
       sessionFinal=ded.map(s=>s.trim()).filter(Boolean).join(" ");
-      h.text(joinText(this.committed, sessionFinal), interim.trim());
+      h.text(mergeOverlap(this.committed, sessionFinal), interim.trim());
     };
     r.onerror=e=>{ if(live()) this.lastErr=e.error; };
     const ended=()=>{
       if(!live()) return;
-      this.committed=joinText(this.committed, sessionFinal); sessionFinal="";
+      this.committed=mergeOverlap(this.committed, sessionFinal); sessionFinal="";
       const err=this.lastErr; this.lastErr=null;
       const fatal=["not-allowed","service-not-allowed","network","audio-capture","language-not-supported"].includes(err);
       if(this.want && !fatal && this.fails<6){ this.fails++; setTimeout(()=>{ if(this.want && this.rec===r) this._run(); },150); return; }
@@ -1272,8 +1272,8 @@ if(!SR && !STT.isReady()){ $("#envNote").hidden=false; $("#envNote").textContent
 go(location.hash.slice(1)||"today");
 
 /* ================= version and updates ================= */
-const VERSION = "2.1";
-const WHATS_NEW = "Every mic now shows Correct vs You said, and a list of your mistakes as corrections.";
+const VERSION = "2.2";
+const WHATS_NEW = "Fixed the phone mic repeating your words after a pause. Every mic shows Correct vs You said and your mistakes.";
 document.querySelectorAll(".appver").forEach(e=>e.textContent="Version "+VERSION);
 if(lsGet("iec-ver",null)!==VERSION){ if(lsGet("iec-ver",null) || lsGet("iec-profile",null)) setTimeout(()=>toast(`Updated to version ${VERSION}. ${WHATS_NEW}`),600); lsSet("iec-ver",VERSION); }
 if("serviceWorker" in navigator && location.protocol!=="file:"){

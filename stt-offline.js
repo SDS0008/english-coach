@@ -1,5 +1,6 @@
 // Offline speech-to-text: records the microphone, then turns the recording into words
 // on the phone with Whisper. No internet is needed once the model has been downloaded.
+import { collapseRepeats } from "./text.js";
 
 export const MODELS = {
   tiny: { id: "Xenova/whisper-tiny.en", mb: 41, label: "Fast · about 41 MB" },
@@ -55,9 +56,9 @@ export async function download(m = chosenModel(), onProgress) {
 
 export async function transcribe(samples, m = chosenModel()) {
   const { text } = await call({ type: "transcribe", model: MODELS[m].id, audio: samples }, null, [samples.buffer]);
-  return String(text || "")
+  return collapseRepeats(String(text || "")
     .replace(/\[[^\]]*\]|\([^)]*\)|♪/g, " ") // [BLANK_AUDIO], (coughs), music marks
-    .replace(/\s+/g, " ").trim();
+    .replace(/\s+/g, " ").trim());
 }
 
 /* ---------- microphone capture ---------- */
