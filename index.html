@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Interview English Coach</title>
 <meta name="description" content="Practise English for job interviews: warm-ups, pronunciation, speaking speed and interview answers.">
-<meta name="theme-color" content="#1D6B47">
+<meta name="theme-color" content="#060714">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -13,20 +13,20 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
 /* Layout: one-column mobile app, sticky header, five-tab bottom bar; cards only for practice units */
+/* Galaxy theme: deep space, a twinkling starfield, the Milky Way band and nebula glows */
 :root{
-  --bg:#F3F5F1; --surface:#FFFFFF; --sunk:#E7ECE5; --ink:#152019; --muted:#5B685F; --line:#D4DCD3;
-  --accent:#1D6B47; --accent-ink:#FFFFFF; --accent-soft:#D8EBDF;
-  --amber:#9A5B00; --amber-soft:#F8E8CC; --bad:#B3261E; --bad-soft:#F7DAD7; --good:#1D6B47; --good-soft:#D8EBDF;
+  --bg:#060714; --surface:rgba(18,19,46,.80); --surface-solid:#12132E; --sunk:rgba(150,140,255,.09);
+  --ink:#ECEAFF; --muted:#A9A6D6; --line:rgba(170,160,255,.20);
+  --accent:#A08CFF; --accent-2:#5FC8FF; --accent-ink:#0A0820; --accent-soft:rgba(160,140,255,.20);
+  --accent-grad:linear-gradient(135deg,#B49BFF 0%,#8C7CFF 45%,#5FC8FF 100%);
+  --glow:0 0 18px rgba(150,130,255,.45);
+  --amber:#FFC978; --amber-soft:rgba(255,201,120,.15); --bad:#FF7A9C; --bad-soft:rgba(255,122,156,.16);
+  --good:#6FF0CF; --good-soft:rgba(111,240,207,.14);
   --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
   --f-body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
-  --r:14px; color-scheme:light;
+  --r:16px; color-scheme:dark;
 }
-@media (prefers-color-scheme: dark){:root{
-  --bg:#0F1411; --surface:#171E1A; --sunk:#202923; --ink:#E6EEE8; --muted:#9AA99F; --line:#2D3832;
-  --accent:#5CC48E; --accent-ink:#0C1A12; --accent-soft:#1E3A2B;
-  --amber:#F0B44C; --amber-soft:#3A2D14; --bad:#FF8A80; --bad-soft:#3D1F1C; --good:#5CC48E; --good-soft:#1E3A2B;
-  color-scheme:dark}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{background:var(--bg);margin:0}
@@ -176,6 +176,71 @@ html.locked .wrap, html.locked nav.tabs{visibility:hidden}
 .lock-err{color:var(--bad);font-size:13px;min-height:18px}
 .lock-card button{border:0;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:15px;min-height:46px}
 .lock-card button:disabled{opacity:.6}
+
+/* ---------- galaxy sky ---------- */
+html{background:var(--bg)}
+body{background:transparent}
+/* nebula glows and the Milky Way band */
+html::before{content:"";position:fixed;inset:-10%;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(ellipse 60% 40% at 12% 8%, rgba(124,92,255,.38), transparent 70%),
+    radial-gradient(ellipse 50% 35% at 92% 30%, rgba(64,150,255,.24), transparent 70%),
+    radial-gradient(ellipse 55% 40% at 80% 92%, rgba(255,90,190,.22), transparent 70%),
+    radial-gradient(ellipse 45% 30% at 8% 75%, rgba(80,220,255,.14), transparent 70%),
+    linear-gradient(118deg, transparent 28%, rgba(150,140,255,.07) 40%, rgba(255,225,245,.13) 49%, rgba(200,180,255,.16) 51%, rgba(140,190,255,.08) 60%, transparent 72%),
+    linear-gradient(180deg,#05060F 0%,#0A0A22 50%,#07071A 100%)}
+/* the stars: three layers of different sizes; the bright layer twinkles */
+html::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  --s:#fff 0 .8px,rgba(255,255,255,.35) 1.2px,transparent 2px;
+  --m:#fff 0 1.1px,rgba(220,210,255,.5) 1.8px,transparent 3px;
+  --b:#fff 0 1.4px,rgba(200,190,255,.55) 2.5px,rgba(160,140,255,.18) 5px,transparent 8px;
+  background-image:
+    /* faint dust, 200px tile */
+    radial-gradient(circle at 20px 30px,var(--s)),radial-gradient(circle at 140px 70px,var(--s)),
+    radial-gradient(circle at 90px 160px,var(--s)),radial-gradient(circle at 180px 120px,var(--s)),
+    radial-gradient(circle at 60px 100px,var(--s)),radial-gradient(circle at 170px 185px,var(--s)),
+    /* stars, 330px tile */
+    radial-gradient(circle at 40px 250px,var(--m)),radial-gradient(circle at 260px 220px,var(--m)),
+    radial-gradient(circle at 280px 20px,var(--m)),radial-gradient(circle at 150px 300px,var(--m)),
+    /* bright glowing stars, 520px tile */
+    radial-gradient(circle at 110px 60px,var(--b)),radial-gradient(circle at 400px 330px,var(--b)),radial-gradient(circle at 230px 470px,var(--b));
+  background-size:200px 200px,200px 200px,200px 200px,200px 200px,200px 200px,200px 200px,
+    330px 330px,330px 330px,330px 330px,330px 330px,
+    520px 520px,520px 520px,520px 520px;
+  animation:twinkle 6s ease-in-out infinite alternate}
+@keyframes twinkle{0%{opacity:.65}50%{opacity:1}100%{opacity:.8}}
+@media (prefers-reduced-motion: reduce){html::after{animation:none}}
+
+/* glass surfaces */
+header.top{background:rgba(6,7,20,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);margin-inline:-16px;padding-inline:16px}
+body::before{background:rgba(6,7,20,.9)}
+nav.tabs{background:rgba(10,10,30,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.card{box-shadow:0 10px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.05)}
+dialog,.lock-card{background:var(--surface-solid)}
+#lockScreen{background:transparent}
+.toast{background:var(--surface-solid);color:var(--ink);border:1px solid var(--line);box-shadow:var(--glow)}
+
+/* cosmic accents */
+h1{background:linear-gradient(100deg,#FFFFFF 0%,#D9CCFF 40%,#9FDBFF 75%,#FFB8E6 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand{text-shadow:0 0 18px rgba(160,140,255,.35)}
+.onair{background:#fff;box-shadow:0 0 6px 2px #fff,0 0 16px 6px rgba(160,140,255,.7)}
+.btn.primary,.mic,.lock-card button,.prog div,.step.done .n,.check.on .box{background:var(--accent-grad);border-color:transparent;color:var(--accent-ink);box-shadow:var(--glow)}
+.mic.live{background:linear-gradient(135deg,#FF7A9C,#FF4F7B);color:#fff}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,90,140,.55)}100%{box-shadow:0 0 0 18px rgba(255,90,140,0)}}
+.chip[aria-pressed="true"]{background:var(--accent-grad);color:var(--accent-ink);border-color:transparent;box-shadow:0 0 12px rgba(150,130,255,.35)}
+.seg button[aria-checked="true"]{background:var(--accent-soft);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(170,160,255,.35)}
+.tab[aria-selected="true"]{color:#fff;background:var(--accent-soft);box-shadow:inset 0 0 0 1px rgba(170,160,255,.3),0 0 14px rgba(150,130,255,.25)}
+.tab[aria-selected="true"] svg{filter:drop-shadow(0 0 6px rgba(170,150,255,.9))}
+.icon-btn{background:var(--sunk)}
+.pace .band{background:rgba(111,240,207,.14);border-color:var(--good)}
+.pace .mark{background:#fff;box-shadow:0 0 8px #fff}
+.bars div{background:linear-gradient(180deg,#B49BFF,#5FC8FF)}
+.breath{background:radial-gradient(circle at 35% 30%,rgba(190,170,255,.55),rgba(95,200,255,.18) 60%,rgba(160,140,255,.08));color:#fff;box-shadow:0 0 40px rgba(150,130,255,.45)}
+.big-num{background:linear-gradient(100deg,#fff,#CFC4FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+a{color:#BFB2FF}
+.btn.ghost{color:#C4B8FF}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+select option{background:var(--surface-solid)}
 </style>
 </head>
 <body>
