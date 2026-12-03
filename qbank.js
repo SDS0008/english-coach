@@ -213,11 +213,12 @@ function renderPractice(body) {
       ph.querySelectorAll(".chip").forEach((c, i) => c.setAttribute("aria-pressed", used[i]));
       const c = X.PDF.checkAnswer(q.sample, text);
       res.innerHTML = `<div class="stats"><div class="stat"><b>${a.secs}s</b><span>Length</span></div><div class="stat"><b>${a.n}</b><span>Words</span></div><div class="stat"><b>${a.fillers}</b><span>Fillers</span></div></div>
-        ${X.heardHTML(text)}
         <p class="small">You used <b>${used.filter(Boolean).length} of ${q.phrases.length}</b> useful phrases${used.some(Boolean) ? " (dark chips above)" : ". Try to use at least one next time"}.</p>
         <p class="small">Your answer shared <b>${c.content ?? 0}%</b> of the model answer's key ideas. Your own words are fine; this just shows what you covered.</p>
         ${a.secs > 60 ? `<div class="note">That was ${a.secs} seconds. Aim for under 1 minute: keep to the main points.</div>` : ""}
-        ${X.paceMeter(a.wpm)}`;
+        ${X.paceMeter(a.wpm)}
+        ${X.CMP.answerCompareHTML(q.sample, text, c)}`;
+      X.wireMiss(res);
       finish(text, a);
     } });
   }

@@ -436,9 +436,10 @@ function renderBuilder(area) {
       }).filter(Boolean);
       bRes.innerHTML = `<div class="row"><span class="verdict ${tv[1]}">${tv[0]}</span><span class="small mono">${a.secs}s of ${tgt}s</span></div>
         <h3>Parts you covered</h3><div class="row">${parts.map(([l, ok]) => `<span class="verdict ${ok ? "v-good" : "v-bad"}">${ok ? "✓" : "✗"} ${esc(l)}</span>`).join("")}</div>
-        ${X.heardHTML(text)}
         ${parts.some(p => !p[1]) ? `<p class="small">Missing: <b>${parts.filter(p => !p[1]).map(p => esc(p[0])).join(", ")}</b>. Interviewers notice when the ${esc(parts.filter(p => !p[1]).map(p => p[0])[0])} is missing.</p>` : `<p class="small" style="color:var(--good);font-weight:600">You covered every part. Great structure!</p>`}
-        ${X.paceMeter(a.wpm)}`;
+        ${X.paceMeter(a.wpm)}
+        ${X.CMP.answerCompareHTML(script, text, X.PDF.checkAnswer(script, text), { points: false, label: "Your script" })}`;
+      X.wireMiss(bRes);
       X.addLog({ kind: "answer", label: tpl.name + " · " + q.slice(0, 45), wpm: a.wpm, fillers: a.fillers });
     } });
   };

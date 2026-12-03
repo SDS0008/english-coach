@@ -4,6 +4,7 @@ import * as PDF from "./pdfqa.js";
 import * as STT from "./stt-offline.js";
 import * as Coach from "./coach.js";
 import * as QB from "./qbank.js";
+import * as CMP from "./compare.js";
 
 /* ================= content ================= */
 const LEVELS = {
@@ -594,7 +595,7 @@ function wordsHTML(al){
   return `<div class="words">${al.map(x=>x.m===2?`<span class="w ok">${esc(x.t)}</span>`:x.m===1?`<span class="w near">${esc(x.t)}</span>`:x.small?`<span class="w skip">${esc(x.t)}</span>`:`<button type="button" class="w miss" data-w="${esc(x.w)}">${esc(x.t)}</button>`).join(" ")}</div>`;
 }
 function matchHTML(target, text){ return wordsHTML(alignLoose(target,text)); }
-function wireMiss(root){ root.querySelectorAll(".miss").forEach(m=>m.onclick=()=>say(m.dataset.w,0.7)); }
+function wireMiss(root){ root.querySelectorAll(".miss").forEach(m=>m.onclick=()=>say(m.dataset.w,0.7)); CMP.wireCompare(root, say); }
 
 // The read-aloud check, used by every mic that has a text to say: the % of words said clearly,
 // a verdict, every word coloured, what the mic heard, and the speaking speed.
@@ -605,10 +606,8 @@ function readResult(target, text, secs, {verb="read"}={}){
   const nearWords=[...new Set(al.filter(x=>x.m===1).map(x=>x.w))];
   const v = c>=85?["Clear and confident","v-good"]:c>=65?["Good, a few unclear words","v-warn"]:["Practise the red words","v-bad"];
   const html=`<div class="row" style="gap:16px;flex-wrap:nowrap"><div><div class="big-num">${c}%</div><div class="small muted">words ${verb} clearly</div></div><div style="min-width:0"><span class="verdict ${v[1]}">${v[0]}</span></div></div>
-    ${wordsHTML(al)}
-    ${missWords.length||nearWords.length?`<p class="small muted">Green = clear, amber = almost, red = not clear (tap to hear), grey = small word skipped.</p>`:`<p class="small" style="color:var(--good);font-weight:600">Every word came through clearly.</p>`}
-    ${heardHTML(text)}
-    ${a.wpm?paceMeter(a.wpm):`<p class="small muted">Speed shows when you say 6 words or more.</p>`}`;
+    ${a.wpm?paceMeter(a.wpm):`<p class="small muted">Speed shows when you say 6 words or more.</p>`}
+    ${CMP.compareHTML(target,text)}`;
   return {html, a, al, clarity:c, overall:s.overall, missWords, nearWords};
 }
 
@@ -744,7 +743,8 @@ function renderWarm(){
   makeRecorder(b,{longForm:true,onDone:(text,secs)=>{
     if(!text){ tkRes.innerHTML=""; return; }
     const a=analyse(text,secs);
-    tkRes.innerHTML=`<div class="stats"><div class="stat"><b>${a.secs}s</b><span>Spoke for</span></div><div class="stat"><b>${a.n}</b><span>Words</span></div><div class="stat"><b>${a.fillers}</b><span>Fillers</span></div></div>${heardHTML(text)}${paceMeter(a.wpm)}`;
+    tkRes.innerHTML=`<div class="stats"><div class="stat"><b>${a.secs}s</b><span>Spoke for</span></div><div class="stat"><b>${a.n}</b><span>Words</span></div><div class="stat"><b>${a.fillers}</b><span>Fillers</span></div></div>${paceMeter(a.wpm)}${CMP.mistakesHTML(text)}`;
+    wireMiss(tkRes);
     if(a.secs>=20) complete("talk",{wpm:a.wpm,fillers:a.fillers}, "60-second talk done ✓");
     else tkRes.insertAdjacentHTML("afterbegin",`<div class="note">That was ${a.secs} seconds. Try to keep talking for about a minute.</div>`);
   }});
@@ -830,7 +830,8 @@ function renderPaste(){
       ${missWords.length?`<div><p class="small" style="font-weight:600">Words to work on</p><div class="row mw"></div></div>`:`<p class="small" style="color:var(--good);font-weight:600">Every important word came through.</p>`}
       ${nearWords.length?`<p class="small">Almost right: ${nearWords.slice(0,12).map(esc).join(", ")}</p>`:""}
       ${runs.length?`<p class="small">Skipped or unclear parts: ${runs.slice(0,4).map(r=>`“${esc(r)}”`).join(" · ")}</p>`:""}
-      ${heardHTML(spoken.slice(0,1500))}`;
+      ${CMP.compareHTML(text,spoken,{correctLine:false})}`;
+    wireMiss(res);
     const mw=res.querySelector(".mw"); if(mw) missWords.slice(0,16).forEach(w=>{ const c=el("button","chip"); c.type="button"; c.textContent=w; c.onclick=()=>say(w,0.7); mw.append(c); });
     const words=missWords.concat(nearWords).slice(0,15);
     const core=`${learner()}\nThe learner read this text aloud in their own way. Small changes are fine; judge overall clarity and fluency, not exact wording.\nText: """${text.slice(0,1500)}"""\nSpeech recognition heard: """${spoken.slice(0,1500)}"""\nMeasured: ${a.wpm} words per minute (ideal ${L().lo}–${L().hi}), ${a.fillers} filler words, clear-word score ${s.clarity}%. Words not recognised clearly: ${words.join(", ")||"none"}.`;
@@ -871,8 +872,10 @@ function renderSingle(body){
   makeRecorder(card,{longForm:true,prompt:"Tap the mic and answer as if you're in the interview",onDone:(text,secs)=>{
     if(!text){res.innerHTML="";return;}
     const a=analyse(text,secs);
-    res.innerHTML=`<div class="stats"><div class="stat"><b>${a.secs}s</b><span>Length</span></div><div class="stat"><b>${a.n}</b><span>Words</span></div><div class="stat"><b>${a.fillers}</b><span>Fillers</span></div></div>${heardHTML(text)}${paceMeter(a.wpm)}
-      ${a.secs<30?`<p class="small">Tip: most answers should be 45–90 seconds. Add an example.</p>`:a.secs>120?`<p class="small">Tip: over 2 minutes is long. Keep to the main points.</p>`:""}`;
+    res.innerHTML=`<div class="stats"><div class="stat"><b>${a.secs}s</b><span>Length</span></div><div class="stat"><b>${a.n}</b><span>Words</span></div><div class="stat"><b>${a.fillers}</b><span>Fillers</span></div></div>${paceMeter(a.wpm)}
+      ${a.secs<30?`<p class="small">Tip: most answers should be 45–90 seconds. Add an example.</p>`:a.secs>120?`<p class="small">Tip: over 2 minutes is long. Keep to the main points.</p>`:""}
+      ${CMP.mistakesHTML(text)}`;
+    wireMiss(res);
     addLog({kind:"answer",label:q,wpm:a.wpm,fillers:a.fillers});
     const core=`${learner()}\nInterview question: "${q}"\nMy spoken answer (speech-to-text, ignore punctuation): """${text.slice(0,1800)}"""\nMeasured: ${a.secs} seconds, ${a.wpm} words per minute (ideal ${L().lo}–${L().hi}), ${a.fillers} filler words.`;
     aiPanel(res,{label:"AI feedback on this answer",
@@ -902,7 +905,8 @@ function renderMock(body){
   body.append(card);
   card.querySelector("#autoSpk").onchange=e=>mock.autoSpeak=e.target.checked;
   const chat=card.querySelector(".chat"), ctrl=card.querySelector(".ctrl");
-  chat.innerHTML=mock.turns.slice(1).map(t=>`<div class="bubble ${t.role==="assistant"?"ai":"me"}">${t.role==="assistant"?esc(t.content):markFillers(t.content)}</div>`).join("");
+  chat.innerHTML=mock.turns.slice(1).map(t=>`<div class="bubble ${t.role==="assistant"?"ai":"me"}">${t.role==="assistant"?esc(t.content):markFillers(t.content)+CMP.grammarMini(t.content)}</div>`).join("");
+  wireMiss(chat);
   if(!mock.started){
     chat.innerHTML=`<p class="small muted">An AI interviewer asks 6 questions for ${esc(state.profile.role||"your role")}, corrects one mistake after each answer, and gives you a final report.</p>
       <p class="small"><span class="tag free">Free</span> opens the interview in Claude. In the Claude app you can tap the voice button and talk.</p>`;
@@ -1069,8 +1073,9 @@ function renderPdf(body){
         <div>• Long pauses (over 3 seconds): <b>${meta.pauses||0}</b></div>
       </div></div>
       ${paceMeter(a.wpm)}
-      ${heardHTML(text.slice(0,1500))}
+      ${item.a?CMP.answerCompareHTML(item.a,text,c,{points:false,label:"PDF answer"}):CMP.mistakesHTML(text)}
       <div class="gram stack" style="gap:8px"></div>`;
+    wireMiss(res);
     const mw=res.querySelector(".mw"); if(mw) c.missedWords.slice(0,16).forEach(w=>{ const b=el("button","chip"); b.type="button"; b.textContent=w; b.onclick=()=>say(w,0.75); mw.append(b); });
     const gram=res.querySelector(".gram");
     const gb=btn("Check grammar (free)","",async()=>{
@@ -1255,9 +1260,9 @@ $("#pronPrev").onclick=()=>{ state.pronIdx--; renderPron(); };
 $("#pronNext").onclick=()=>{ state.pronIdx++; renderPron(); };
 
 Coach.init({ $, el, btn, esc, toast, say, sayAsync, spkBtn, makeRecorder, analyse, paceMeter, alignWords, L, addLog, goTo, state, PDF,
-  PHRASES, READS, ICON_MIC, ICON_STOP, heardHTML, partlyHeard, partlyHTML, readResult, wireMiss, registerCapture: c=>{ offlineActive=c; } });
+  PHRASES, READS, ICON_MIC, ICON_STOP, heardHTML, partlyHeard, partlyHTML, readResult, wireMiss, CMP, registerCapture: c=>{ offlineActive=c; } });
 QB.init({ el, btn, esc, toast, say, spkBtn, makeRecorder, analyse, paceMeter, heardHTML, PDF, L, addLog, aiPanel, COACH, learner, state,
-  partlyHeard, partlyHTML, matchHTML, wireMiss, readResult,
+  partlyHeard, partlyHTML, matchHTML, wireMiss, readResult, CMP,
   shadowText: t=>{ Coach.shadowText(t); goTo("coach","shadow"); } });
 // Fetch the latest questions now and whenever the internet comes back.
 QB.load().then(()=>{ renderToday(); if(location.hash==="#qbank") go("qbank"); });
@@ -1267,8 +1272,8 @@ if(!SR && !STT.isReady()){ $("#envNote").hidden=false; $("#envNote").textContent
 go(location.hash.slice(1)||"today");
 
 /* ================= version and updates ================= */
-const VERSION = "2.0";
-const WHATS_NEW = "The read-aloud check (% words clear, coloured words, We heard, speed) now works on every mic that has a text to say.";
+const VERSION = "2.1";
+const WHATS_NEW = "Every mic now shows Correct vs You said, and a list of your mistakes as corrections.";
 document.querySelectorAll(".appver").forEach(e=>e.textContent="Version "+VERSION);
 if(lsGet("iec-ver",null)!==VERSION){ if(lsGet("iec-ver",null) || lsGet("iec-profile",null)) setTimeout(()=>toast(`Updated to version ${VERSION}. ${WHATS_NEW}`),600); lsSet("iec-ver",VERSION); }
 if("serviceWorker" in navigator && location.protocol!=="file:"){
